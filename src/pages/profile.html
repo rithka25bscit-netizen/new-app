@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Profile Management</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      height: fit-content;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fde6d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .title { font-size: 20px; font-weight: 800; }
+    .meta { font-size: 13px; color: var(--muted); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--green);
+      display: none;
+    }
+    .msg.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="avatar">👤</div>
+      <div>
+        <div class="title" id="display-name">Priya Sharma</div>
+        <div class="meta">⭐ 4.9 • 15 Meals Shared • Member since 2026</div>
+      </div>
+    </div>
+
+    <form id="profile-form">
+      <label for="name">Full Name</label>
+      <input id="name" type="text" value="Priya Sharma" required />
+
+      <label for="email">Email Address</label>
+      <input id="email" type="email" value="priya@example.com" required />
+
+      <label for="location">Neighborhood / City</label>
+      <input id="location" type="text" value="Downtown" required />
+
+      <label for="role">Primary Role</label>
+      <select id="role">
+        <option value="both" selected>Donor &amp; Receiver (Both)</option>
+        <option value="donor">Food Donor</option>
+        <option value="receiver">Food Receiver</option>
+      </select>
+
+      <label>Dietary Preferences</label>
+      <div class="chips" id="diet-chips">
+        <div class="chip active" onclick="toggleChip(this)">Vegetarian</div>
+        <div class="chip" onclick="toggleChip(this)">Vegan</div>
+        <div class="chip" onclick="toggleChip(this)">Halal</div>
+        <div class="chip active" onclick="toggleChip(this)">Nut-Free</div>
+        <div class="chip" onclick="toggleChip(this)">Gluten-Free</div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Email &amp; Pickup Notifications</span>
+        <input type="checkbox" id="notifications" checked style="width:auto; margin:0;" />
+      </div>
+
+      <button type="submit" class="btn">Save Changes</button>
+      <div id="save-msg" class="msg">Profile updated successfully!</div>
+    </form>
+  </div>
+
+  <script>
+    function toggleChip(el) {
+      el.classList.toggle('active');
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const newName = document.getElementById('name').value.trim();
+      if (newName) {
+        document.getElementById('display-name').textContent = newName;
+      }
+      const msg = document.getElementById('save-msg');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 2500);
+    });
+  </script>
+</body>
+</html>
