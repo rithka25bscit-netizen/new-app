@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Meal Request Management</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --secondary: #3A7D44;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+      --amber: #D97706;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .nav { display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; }
+    .nav a { color: var(--text); text-decoration: none; }
+    .nav a:hover { color: var(--primary); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .meal-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge.green { background: #dcfce7; color: var(--green); }
+    .badge.amber { background: #fef3c7; color: var(--amber); }
+    .badge.red { background: #fee2e2; color: var(--red); }
+    .badge.gray { background: #f3f4f6; color: var(--muted); }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-accept {
+      flex: 1;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline {
+      flex: 1;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline.danger { color: var(--red); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍲 Mealiva — Requests</div>
+    <nav class="nav">
+      <a href="./home.html">Home</a>
+      <a href="./discover.html">Discover</a>
+      <a href="./post-meal.html">+ Post Meal</a>
+      <a href="./profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('incoming', this)">Incoming Requests</div>
+      <div class="tab" onclick="setTab('mine', this)">My Requests</div>
+    </div>
+    <div id="requests-container"></div>
+  </main>
+
+  <script>
+    let activeTab = 'incoming';
+    const requests = [
+      { id: 1, type: 'incoming', meal: 'Homemade Veg Biryani', user: 'Alex M.', portions: 1, eta: '6:30 PM', note: 'Bringing my own container!', status: 'Pending' },
+      { id: 2, type: 'incoming', meal: 'Homemade Veg Biryani', user: 'Jordan T.', portions: 2, eta: '7:00 PM', note: 'On my way from campus.', status: 'Accepted' },
+      { id: 3, type: 'mine', meal: 'Fresh Sourdough Bread', donor: 'Sam K.', portions: 1, address: '124 Oak St, Apt 2B', pickup: '5:30 PM - 7:30 PM', status: 'Accepted' },
+      { id: 4, type: 'mine', meal: 'Red Lentil Soup', donor: 'Elena R.', portions: 1, address: 'Shared after acceptance', pickup: '6:30 PM - 8:30 PM', status: 'Pending' }
+    ];
+
+    function setTab(tab, el) {
+      activeTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function updateStatus(id, newStatus) {
+      const req = requests.find(r => r.id === id);
+      if (req) req.status = newStatus;
+      render();
+    }
+
+    function badgeClass(status) {
+      if (status === 'Accepted' || status === 'Picked Up') return 'green';
+      if (status === 'Pending') return 'amber';
+      if (status === 'Declined') return 'red';
+      return 'gray';
+    }
+
+    function render() {
+      const list = requests.filter(r => r.type === activeTab);
+      document.getElementById('requests-container').innerHTML = list.map(r => `
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <div class="meal-title">${r.meal} (${r.portions} portion${r.portions > 1 ? 's' : ''})</div>
+              ${r.type === 'incoming'
+                ? `<div class="meta">From: <strong>${r.user}</strong> • ETA: ${r.eta}</div><div class="meta">Note: "${r.note}"</div>`
+                : `<div class="meta">Donor: <strong>${r.donor}</strong> • Pickup: ${r.pickup}</div><div class="meta">📍 ${r.address}</div>`
+              }
+            </div>
+            <span class="badge ${badgeClass(r.status)}">${r.status}</span>
+          </div>
+
+          ${r.type === 'incoming' && r.status === 'Pending' ? `
+            <div class="actions">
+              <button class="btn-accept" onclick="updateStatus(${r.id}, 'Accepted')">Accept Request</button>
+              <button class="btn-outline danger" onclick="updateStatus(${r.id}, 'Declined')">Decline</button>
+            </div>
+          ` : ''}
+
+          ${r.type === 'mine' && r.status === 'Accepted' ? `
+            <div class="actions">
+              <button class="btn-accept" onclick="updateStatus(${r.id}, 'Picked Up')">Mark as Picked Up</button>
+            </div>
+          ` : ''}
+
+          ${r.type === 'mine' && r.status === 'Pending' ? `
+            <div class="actions">
+              <button class="btn-outline danger" onclick="updateStatus(${r.id}, 'Cancelled')">Cancel Request</button>
+            </div>
+          ` : ''}
+        </article>
+      `).join('') || '<p class="meta">No requests in this tab.</p>';
+    }
+
+    render();
+  </script>
+</body>
+</html>
