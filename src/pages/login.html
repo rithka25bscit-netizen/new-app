@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Log In</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+    .header { text-align: center; margin-bottom: 24px; }
+    .brand { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .subtitle { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input-wrap { position: relative; margin-bottom: 14px; }
+    input[type="email"], input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .remember { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+    .forgot { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.error { color: var(--red); display: block; }
+    .msg.success { color: var(--green); display: block; }
+    .footer { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">🍲 Mealiva</div>
+      <p class="subtitle">Welcome back! Log in to continue</p>
+    </div>
+
+    <form id="login-form" novalidate>
+      <label for="email">Email Address</label>
+      <div class="input-wrap">
+        <input id="email" type="email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+        <button type="button" class="toggle-pw" onclick="togglePassword()">Show</button>
+      </div>
+
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" id="remember" /> Remember me
+        </label>
+        <a href="#" class="forgot" onclick="showForgot(event)">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn">Log In</button>
+      <div id="form-msg" class="msg"></div>
+    </form>
+
+    <div class="footer">
+      New to Mealiva? <a href="./register.html">Create an account</a>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      const btn = document.querySelector('.toggle-pw');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        pw.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function showForgot(e) {
+      e.preventDefault();
+      const msg = document.getElementById('form-msg');
+      msg.textContent = 'Password reset link will be sent to your registered email.';
+      msg.className = 'msg success';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('form-msg');
+
+      if (!email || !email.includes('@')) {
+        msg.textContent = 'Please enter a valid email address.';
+        msg.className = 'msg error';
+        return;
+      }
+      if (password.length < 6) {
+        msg.textContent = 'Password must be at least 6 characters.';
+        msg.className = 'msg error';
+        return;
+      }
+
+      msg.textContent = 'Login successful! Redirecting to Mealiva...';
+      msg.className = 'msg success';
+    });
+  </script>
+</body>
+</html>
