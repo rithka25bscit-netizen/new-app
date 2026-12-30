@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Home Dashboard</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --secondary: #3A7D44;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: var(--text); text-decoration: none; }
+    .nav-links a:hover { color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .search {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .meal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .meal-img {
+      height: 140px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde6d8, #d8f3dc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .meal-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .badges { margin: 8px 0 12px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .btn-request {
+      width: 100%;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-request:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍲 Mealiva</div>
+    <nav class="nav-links">
+      <a href="./home.html">Discover</a>
+      <a href="./profile.html">Profile</a>
+      <a href="./login.html">Log In</a>
+      <a href="../prototype/index.html" class="btn-primary">+ Post Meal</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-available">4</div>
+        <div class="stat-label">Meals Available Nearby</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">28</div>
+        <div class="stat-label">Portions Shared This Week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">📍 Downtown</div>
+        <div class="stat-label">Active Neighborhood</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input class="search" id="search" type="text" placeholder="🔍 Search available meals or ingredients..." oninput="renderMeals()" />
+      <div class="chips" id="chips">
+        <div class="chip active" onclick="setFilter('All', this)">All</div>
+        <div class="chip" onclick="setFilter('Vegetarian', this)">Vegetarian</div>
+        <div class="chip" onclick="setFilter('Vegan', this)">Vegan</div>
+        <div class="chip" onclick="setFilter('Halal', this)">Halal</div>
+        <div class="chip" onclick="setFilter('Nut-Free', this)">Nut-Free</div>
+      </div>
+    </section>
+
+    <section class="grid" id="meal-grid"></section>
+  </main>
+
+  <script>
+    let activeFilter = 'All';
+    const meals = [
+      { id: 1, title: 'Homemade Veg Biryani', emoji: '🍛', portions: 3, distance: '0.5 km', pickup: '6:00 PM - 8:00 PM', donor: 'Priya S.', tags: ['Vegetarian', 'Nut-Free'] },
+      { id: 2, title: 'Fresh Sourdough Bread', emoji: '🍞', portions: 2, distance: '1.2 km', pickup: '5:30 PM - 7:30 PM', donor: 'Sam K.', tags: ['Vegan'] },
+      { id: 3, title: 'Grilled Chicken & Rice', emoji: '🍗', portions: 4, distance: '0.9 km', pickup: '7:00 PM - 9:00 PM', donor: 'Tariq A.', tags: ['Halal', 'Nut-Free'] },
+      { id: 4, title: 'Red Lentil Soup', emoji: '🥣', portions: 3, distance: '0.8 km', pickup: '6:30 PM - 8:30 PM', donor: 'Elena R.', tags: ['Vegan', 'Nut-Free'] }
+    ];
+
+    function setFilter(tag, el) {
+      activeFilter = tag;
+      document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderMeals();
+    }
+
+    function requestMeal(title) {
+      alert(`Request sent for "${title}"! You will be notified once the donor accepts.`);
+    }
+
+    function renderMeals() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const filtered = meals.filter(m =>
+        (activeFilter === 'All' || m.tags.includes(activeFilter)) &&
+        m.title.toLowerCase().includes(q)
+      );
+      document.getElementById('stat-available').textContent = filtered.length;
+      document.getElementById('meal-grid').innerHTML = filtered.map(m => `
+        <article class="meal-card">
+          <div>
+            <div class="meal-img">${m.emoji}</div>
+            <div class="meal-title">${m.title}</div>
+            <div class="meta">👤 ${m.donor} • ${m.distance} away</div>
+            <div class="meta">🍽️ ${m.portions} portions left • 🕒 ${m.pickup}</div>
+            <div class="badges">${m.tags.map(t => `<span class="badge">${t}</span>`).join('')}</div>
+          </div>
+          <button class="btn-request" onclick="requestMeal('${m.title}')">Request Meal</button>
+        </article>
+      `).join('') || '<p class="meta">No meals match your search.</p>';
+    }
+
+    renderMeals();
+  </script>
+</body>
+</html>
