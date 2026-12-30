@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Discover Meals</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --secondary: #3A7D44;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .nav { display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; }
+    .nav a { color: var(--text); text-decoration: none; }
+    .nav a:hover { color: var(--primary); }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+    .filters-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .search { flex: 1; min-width: 220px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .meal-img {
+      height: 130px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde6d8, #d8f3dc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      margin-bottom: 12px;
+    }
+    .meal-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      font-weight: 600;
+      margin: 6px 4px 12px 0;
+    }
+    .btn {
+      width: 100%;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍲 Mealiva — Discover</div>
+    <nav class="nav">
+      <a href="./home.html">Home</a>
+      <a href="./post-meal.html">+ Post Meal</a>
+      <a href="./profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="filters-bar">
+      <div class="row">
+        <input class="search" id="search" type="text" placeholder="🔍 Search by meal, ingredient, or donor..." oninput="render()" />
+        <select id="distance" onchange="render()">
+          <option value="all">Any Distance</option>
+          <option value="1">Within 1 km</option>
+          <option value="2">Within 2 km</option>
+        </select>
+        <select id="sort" onchange="render()">
+          <option value="nearest">Sort: Nearest</option>
+          <option value="portions">Sort: Most Portions</option>
+        </select>
+      </div>
+      <div class="chips" id="chips">
+        <div class="chip active" onclick="setTag('All', this)">All</div>
+        <div class="chip" onclick="setTag('Vegetarian', this)">Vegetarian</div>
+        <div class="chip" onclick="setTag('Vegan', this)">Vegan</div>
+        <div class="chip" onclick="setTag('Halal', this)">Halal</div>
+        <div class="chip" onclick="setTag('Nut-Free', this)">Nut-Free</div>
+      </div>
+    </section>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+    let activeTag = 'All';
+    const meals = [
+      { id: 1, title: 'Homemade Veg Biryani', emoji: '🍛', portions: 3, km: 0.5, pickup: '6:00 PM - 8:00 PM', donor: 'Priya S.', ingredients: 'Basmati rice, mixed veggies, spices', tags: ['Vegetarian', 'Nut-Free'] },
+      { id: 2, title: 'Fresh Sourdough Bread', emoji: '🍞', portions: 2, km: 1.2, pickup: '5:30 PM - 7:30 PM', donor: 'Sam K.', ingredients: 'Organic flour, sea salt', tags: ['Vegan'] },
+      { id: 3, title: 'Grilled Chicken & Rice', emoji: '🍗', portions: 4, km: 0.9, pickup: '7:00 PM - 9:00 PM', donor: 'Tariq A.', ingredients: 'Chicken breast, herb rice', tags: ['Halal', 'Nut-Free'] },
+      { id: 4, title: 'Red Lentil Soup', emoji: '🥣', portions: 5, km: 1.8, pickup: '6:30 PM - 8:30 PM', donor: 'Elena R.', ingredients: 'Red lentils, carrots, celery', tags: ['Vegan', 'Nut-Free'] }
+    ];
+
+    function setTag(tag, el) {
+      activeTag = tag;
+      document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function requestMeal(title) {
+      alert(`Request sent for "${title}"! Check your Requests dashboard for updates.`);
+    }
+
+    function render() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const maxKm = document.getElementById('distance').value;
+      const sortBy = document.getElementById('sort').value;
+
+      let list = meals.filter(m => {
+        const matchTag = activeTag === 'All' || m.tags.includes(activeTag);
+        const matchQ = m.title.toLowerCase().includes(q) || m.ingredients.toLowerCase().includes(q) || m.donor.toLowerCase().includes(q);
+        const matchKm = maxKm === 'all' || m.km <= parseFloat(maxKm);
+        return matchTag && matchQ && matchKm;
+      });
+
+      if (sortBy === 'nearest') list.sort((a, b) => a.km - b.km);
+      if (sortBy === 'portions') list.sort((a, b) => b.portions - a.portions);
+
+      document.getElementById('grid').innerHTML = list.map(m => `
+        <article class="card">
+          <div>
+            <div class="meal-img">${m.emoji}</div>
+            <div class="meal-title">${m.title}</div>
+            <div class="meta">👤 ${m.donor} • 📍 ${m.km} km away</div>
+            <div class="meta">🍽️ ${m.portions} portions • 🕒 ${m.pickup}</div>
+            <div class="meta">${m.ingredients}</div>
+            <div>${m.tags.map(t => `<span class="badge">${t}</span>`).join('')}</div>
+          </div>
+          <button class="btn" onclick="requestMeal('${m.title}')">Request Meal</button>
+        </article>
+      `).join('') || '<p class="meta">No meals found matching your criteria.</p>';
+    }
+
+    render();
+  </script>
+</body>
+</html>
