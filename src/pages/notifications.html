@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Notifications</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --secondary: #3A7D44;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .nav { display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; }
+    .nav a { color: var(--text); text-decoration: none; }
+    .nav a:hover { color: var(--primary); }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .notif-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .notif-card.unread { border-left: 4px solid var(--primary); background: #fffaf7; }
+    .notif-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .notif-body { font-size: 13px; color: var(--muted); }
+    .notif-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🔔 Mealiva — Notifications</div>
+    <nav class="nav">
+      <a href="./home.html">Home</a>
+      <a href="./discover.html">Discover</a>
+      <a href="./requests.html">Requests</a>
+      <a href="./profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="top-actions">
+      <div class="chips" id="filter-chips">
+        <div class="chip active" onclick="setFilter('all', this)">All</div>
+        <div class="chip" onclick="setFilter('unread', this)">Unread</div>
+        <div class="chip" onclick="setFilter('meal', this)">New Meals</div>
+        <div class="chip" onclick="setFilter('request', this)">Requests</div>
+      </div>
+      <button class="btn-link" onclick="markAllRead()">Mark all as read</button>
+    </div>
+
+    <div id="notif-list"></div>
+  </main>
+
+  <script>
+    let filter = 'all';
+    const notifications = [
+      { id: 1, type: 'request', title: 'Request Accepted ✅', body: 'Sam K. accepted your request for Fresh Sourdough Bread. Pickup: 5:30 PM - 7:30 PM.', time: '5m ago', unread: true },
+      { id: 2, type: 'request', title: 'New Meal Request 📩', body: 'Alex M. requested 1 portion of your Homemade Veg Biryani (ETA 6:30 PM).', time: '18m ago', unread: true },
+      { id: 3, type: 'meal', title: 'New Meal Nearby 🍲', body: 'Elena R. posted Red Lentil Soup (5 portions) 0.8 km away.', time: '1h ago', unread: false },
+      { id: 4, type: 'request', title: 'Pickup Reminder 🕒', body: 'Reminder: Pick up Homemade Veg Biryani between 6:00 PM and 8:00 PM.', time: '2h ago', unread: false }
+    ];
+
+    function setFilter(f, el) {
+      filter = f;
+      document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function markRead(id) {
+      const n = notifications.find(x => x.id === id);
+      if (n) n.unread = false;
+      render();
+    }
+
+    function markAllRead() {
+      notifications.forEach(n => n.unread = false);
+      render();
+    }
+
+    function render() {
+      const list = notifications.filter(n => {
+        if (filter === 'unread') return n.unread;
+        if (filter === 'meal') return n.type === 'meal';
+        if (filter === 'request') return n.type === 'request';
+        return true;
+      });
+      document.getElementById('notif-list').innerHTML = list.map(n => `
+        <div class="notif-card ${n.unread ? 'unread' : ''}" onclick="markRead(${n.id})">
+          <div>
+            <div class="notif-title">${n.title}</div>
+            <div class="notif-body">${n.body}</div>
+          </div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      `).join('') || '<p class="notif-body">No notifications to show.</p>';
+    }
+
+    render();
+  </script>
+</body>
+</html>
