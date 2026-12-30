@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Meal Details</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --secondary: #3A7D44;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+    .hero {
+      height: 220px;
+      background: linear-gradient(135deg, #fde6d8, #d8f3dc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      position: relative;
+    }
+    .back-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .content { padding: 24px; }
+    .title { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .donor { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .desc { font-size: 14px; line-height: 1.5; color: var(--text); margin-bottom: 18px; }
+    .request-box {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .row { display: flex; gap: 12px; margin-bottom: 12px; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--green);
+      display: none;
+    }
+    .msg.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <a href="./discover.html" class="back-btn">← Back to Discover</a>
+      🍛
+    </div>
+    <div class="content">
+      <h1 class="title">Homemade Veg Biryani</h1>
+      <div class="donor">⭐ 4.9 (12 reviews) • Shared by <strong>Priya Sharma</strong></div>
+
+      <div class="badges">
+        <span class="badge">Vegetarian</span>
+        <span class="badge">Nut-Free</span>
+        <span class="badge">Freshly Cooked</span>
+      </div>
+
+      <div class="info-grid">
+        <div><strong>🍽️ Portions Left:</strong><br><span id="portions-left">3</span> portions</div>
+        <div><strong>🕒 Pickup Window:</strong><br>Today, 6:00 PM – 8:00 PM</div>
+        <div><strong>📍 Location:</strong><br>Downtown (~0.5 km away)<br><small style="color:var(--muted);">Exact address shared after acceptance</small></div>
+      </div>
+
+      <div class="section-title">Description &amp; Ingredients</div>
+      <p class="desc">
+        Aromatic basmati rice cooked with fresh mixed vegetables (carrots, peas, beans), caramelized onions, mint, and mild whole spices. Prepared in a clean home kitchen.
+      </p>
+
+      <div class="section-title">Allergen Information</div>
+      <p class="desc">Contains: None of the top allergens (Nut-Free, Dairy-Free, Soy-Free).</p>
+
+      <form class="request-box" id="request-form">
+        <div class="row">
+          <select id="portions" style="width: 140px;">
+            <option value="1">1 portion</option>
+            <option value="2">2 portions</option>
+            <option value="3">3 portions</option>
+          </select>
+          <input id="note" type="text" placeholder="Optional pickup note (e.g., ETA 6:30 PM)" style="flex: 1;" />
+        </div>
+        <button type="submit" class="btn">Request This Meal</button>
+        <div id="req-msg" class="msg">Request sent! You can track it in the Requests page.</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('request-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const msg = document.getElementById('req-msg');
+      msg.classList.add('show');
+    });
+  </script>
+</body>
+</html>
