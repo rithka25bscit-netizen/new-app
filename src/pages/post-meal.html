@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Post a Meal</title>
+  <style>
+    :root {
+      --primary: #E86A33;
+      --primary-dark: #cf5622;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      height: fit-content;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .back { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 600; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.error { color: var(--red); display: block; }
+    .msg.success { color: var(--green); display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">🍲 Post a Meal</div>
+      <a href="./home.html" class="back">← Back to Home</a>
+    </div>
+
+    <form id="post-meal-form" novalidate>
+      <label for="food-name">Food Name</label>
+      <input id="food-name" type="text" placeholder="e.g., Homemade Veg Biryani" required />
+
+      <label for="description">Description &amp; Ingredients</label>
+      <textarea id="description" rows="3" placeholder="List key ingredients and any allergens..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="quantity">Quantity (Portions)</label>
+          <input id="quantity" type="number" min="1" value="2" required />
+        </div>
+        <div>
+          <label for="availability">Availability / Pickup Window</label>
+          <input id="availability" type="text" placeholder="e.g., Today 6:00 PM - 8:00 PM" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="neighborhood">Neighborhood (Public)</label>
+          <input id="neighborhood" type="text" placeholder="e.g., Downtown" required />
+        </div>
+        <div>
+          <label for="address">Exact Address (Private until accepted)</label>
+          <input id="address" type="text" placeholder="e.g., 124 Oak St, Apt 2B" required />
+        </div>
+      </div>
+
+      <label>Dietary &amp; Allergen Tags</label>
+      <div class="chips" id="tags">
+        <div class="chip" onclick="toggleChip(this)">Vegetarian</div>
+        <div class="chip" onclick="toggleChip(this)">Vegan</div>
+        <div class="chip" onclick="toggleChip(this)">Halal</div>
+        <div class="chip" onclick="toggleChip(this)">Nut-Free</div>
+        <div class="chip" onclick="toggleChip(this)">Gluten-Free</div>
+      </div>
+
+      <button type="submit" class="btn">Publish Meal</button>
+      <div id="form-msg" class="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    function toggleChip(el) {
+      el.classList.toggle('active');
+    }
+
+    document.getElementById('post-meal-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('food-name').value.trim();
+      const qty = parseInt(document.getElementById('quantity').value, 10);
+      const avail = document.getElementById('availability').value.trim();
+      const neighborhood = document.getElementById('neighborhood').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const msg = document.getElementById('form-msg');
+
+      if (!name || !qty || qty < 1 || !avail || !neighborhood || !address) {
+        msg.textContent = 'Please fill in food name, quantity, availability, and location.';
+        msg.className = 'msg error';
+        return;
+      }
+
+      msg.textContent = `"${name}" (${qty} portions) published for ${neighborhood}!`;
+      msg.className = 'msg success';
+      this.reset();
+      document.querySelectorAll('#tags .chip').forEach(c => c.classList.remove('active'));
+    });
+  </script>
+</body>
+</html>
